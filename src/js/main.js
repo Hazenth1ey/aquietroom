@@ -359,6 +359,7 @@
     function setPlayingUI(on) {
       btn.setAttribute("aria-pressed", on ? "true" : "false");
       if (shell) shell.classList.toggle("is-playing", on);
+      if (listEl) listEl.classList.toggle("is-playing", on);
     }
 
     // Step forward through the playlist; a track that fails to load is
@@ -462,42 +463,61 @@
       });
     }
 
-    // The little soundtrack panel: one row per track, the current one lit.
+    // The soundtrack panel above the capsule: a small header, then one row
+    // per track; the current row carries live equalizer bars.
+    let listScroll = null;
+    let listRows = [];
     function renderList() {
       if (!listEl) return;
       listEl.innerHTML = "";
-      tracks.forEach((t, i) => {
+      const head = document.createElement("div");
+      head.className = "sk-list-head";
+      const eyebrow = document.createElement("span");
+      eyebrow.className = "sk-list-eyebrow";
+      eyebrow.textContent = "Soundtrack";
+      const count = document.createElement("span");
+      count.className = "sk-list-count";
+      count.textContent = tracks.length + (tracks.length === 1 ? " track" : " tracks");
+      head.appendChild(eyebrow);
+      head.appendChild(count);
+      listScroll = document.createElement("ol");
+      listScroll.className = "sk-list-scroll";
+      listRows = tracks.map((t, i) => {
+        const li = document.createElement("li");
         const row = document.createElement("button");
         row.type = "button";
         row.className = "sk-li";
-        const mark = document.createElement("span");
-        mark.className = "sk-li-mark";
-        const name = document.createElement("span");
-        name.className = "sk-li-title";
-        name.textContent = t.title || "untitled";
-        row.appendChild(mark);
-        row.appendChild(name);
+        row.innerHTML =
+          '<span class="sk-li-mark"><span class="sk-li-num"></span>' +
+          '<span class="sk-li-eq" aria-hidden="true"><i></i><i></i><i></i></span></span>' +
+          '<span class="sk-li-text"><span class="sk-li-title"></span>' +
+          '<span class="sk-li-state" aria-hidden="true"></span></span>';
+        row.querySelector(".sk-li-num").textContent = String(i + 1).padStart(2, "0");
+        row.querySelector(".sk-li-title").textContent = (t.title || "").trim() || "untitled";
         row.addEventListener("click", () => skip(0, i));
-        listEl.appendChild(row);
+        li.appendChild(row);
+        listScroll.appendChild(li);
+        return row;
       });
+      listEl.appendChild(head);
+      listEl.appendChild(listScroll);
       markList();
     }
 
     function markList() {
-      if (!listEl) return;
-      Array.prototype.forEach.call(listEl.children, (row, i) => {
-        row.classList.toggle("is-current", i === idx);
-        const mark = row.firstChild;
-        if (!mark) return;
-        if (i === idx) {
-          mark.innerHTML = "";
-          const dot = document.createElement("i");
-          dot.className = "sk-li-dot";
-          mark.appendChild(dot);
-        } else {
-          mark.textContent = String(i + 1).padStart(2, "0");
-        }
+      listRows.forEach((row, i) => {
+        const on = i === idx;
+        row.classList.toggle("is-current", on);
+        if (on) row.setAttribute("aria-current", "true");
+        else row.removeAttribute("aria-current");
       });
+    }
+
+    function centerCurrent() {
+      const row = listRows[idx];
+      if (!listScroll || !row) return;
+      const li = row.parentNode;
+      listScroll.scrollTop = li.offsetTop - (listScroll.clientHeight - li.offsetHeight) / 2;
     }
 
     // If autoplay was blocked, retry on the first real interaction.
@@ -518,8 +538,25 @@
     const listBtn = document.getElementById("sk-list-btn");
     if (prevBtn) prevBtn.addEventListener("click", () => skip(-1));
     if (nextBtn) nextBtn.addEventListener("click", () => skip(1));
+    // While the list is open the capsule stays expanded beneath it, so the
+    // two read as one player even after the pointer leaves the capsule.
+    function setListOpen(on) {
+      if (!listEl) return;
+      listEl.classList.toggle("is-open", on);
+      if (shell) shell.classList.toggle("is-list", on);
+      if (listBtn) listBtn.setAttribute("aria-expanded", on ? "true" : "false");
+      if (on) centerCurrent();
+    }
     if (listBtn && listEl) {
-      listBtn.addEventListener("click", () => listEl.classList.toggle("is-open"));
+      listBtn.setAttribute("aria-expanded", "false");
+      listBtn.setAttribute("aria-controls", "sk-list");
+      listBtn.addEventListener("click", () => setListOpen(!listEl.classList.contains("is-open")));
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape" && listEl.classList.contains("is-open")) {
+          setListOpen(false);
+          listBtn.focus();
+        }
+      });
     }
     renderList();
 
@@ -543,8 +580,8 @@
     document.addEventListener("pointerdown", (e) => {
       const inShell = shell && shell.contains(e.target);
       const inList = listEl && listEl.contains(e.target);
-      if (listEl && listEl.classList.contains("is-open") && !inList && e.target !== listBtn && !(listBtn && listBtn.contains(e.target))) {
-        listEl.classList.remove("is-open");
+      if (listEl && listEl.classList.contains("is-open") && !inList && !inShell) {
+        setListOpen(false);
       }
       if (shell && shell.classList.contains("is-open") && !inShell && !inList) {
         shell.classList.remove("is-open");
