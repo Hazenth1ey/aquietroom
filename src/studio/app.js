@@ -686,7 +686,7 @@
     const note = document.createElement("p");
     note.className = "muted";
     note.style.margin = "0.4rem 0 0.9rem";
-    note.textContent = "This is the journal page's header. The entries below it are written in the studio:";
+    note.textContent = "Leave a box empty to hide that line. This is the journal page's header. The entries below it are written in the studio:";
     body.appendChild(note);
     const jump = document.createElement("button");
     jump.className = "btn btn-soft";
@@ -791,7 +791,7 @@
     const wordsHint = document.createElement("p");
     wordsHint.className = "muted";
     wordsHint.style.margin = "-0.3rem 0 0.9rem";
-    wordsHint.textContent = "The three lines floating over the landscape on /contact/.";
+    wordsHint.textContent = "The three lines floating over the landscape on /contact/. Leave a box empty to hide that line; press Enter in the lede for a line break.";
     body.appendChild(wordsHint);
     body.appendChild(blockField("Eyebrow (small label)", d.eyebrow, (v) => (d.eyebrow = v)));
     body.appendChild(blockField("Heading", d.heading, (v) => (d.heading = v)));

@@ -21,6 +21,19 @@ module.exports = function (eleventyConfig) {
   eleventyConfig.addFilter("md", (s) => (s ? mdLib.render(String(s)) : ""));
   eleventyConfig.addFilter("mdInline", (s) => (s ? mdLib.renderInline(String(s)) : ""));
 
+  // Studio-edited page words: the fallback only fills a field that was never
+  // set. A field cleared in the studio comes back "" and the line is hidden.
+  eleventyConfig.addFilter("words", (s, fallback) =>
+    s === undefined || s === null ? fallback : String(s).trim()
+  );
+  // Plain text with its line breaks kept (escaped, then \n → <br>).
+  eleventyConfig.addFilter("lines", (s) =>
+    String(s || "")
+      .replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;")
+      .replace(/"/g, "&quot;")
+      .replace(/\r?\n/g, "<br>")
+  );
+
   // --- Passthrough static assets (copied verbatim to the site root) ---
   eleventyConfig.addPassthroughCopy({ "src/css": "css" });
   eleventyConfig.addPassthroughCopy({ "src/js": "js" });

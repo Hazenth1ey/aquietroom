@@ -6,11 +6,12 @@ ogTitle: "journal — a quiet room"
 description: "Notes, thoughts, and journal entries from a quiet room."
 ---
 <main class="wrap">
-  <p class="eyebrow" data-reveal="0">{{ journal.eyebrow or "journal" }}</p>
-  <h1 class="title" data-reveal="1" style="font-size: clamp(2rem, 6vw, 3.25rem); margin-top: 1rem;">{{ journal.heading or "from the quiet" }}</h1>
-  <p class="lede" data-reveal="2" style="margin-top: 1.5rem;">
-    {{ journal.lede or "Thoughts set down before they drift away." }}
-  </p>
+  {% set jEyebrow = journal.eyebrow | words("journal") %}
+  {% set jHeading = journal.heading | words("from the quiet") %}
+  {% set jLede = journal.lede | words("Thoughts set down before they drift away.") %}
+  {% if jEyebrow %}<p class="eyebrow" data-reveal="0">{{ jEyebrow }}</p>{% endif %}
+  {% if jHeading %}<h1 class="title" data-reveal="1" style="font-size: clamp(2rem, 6vw, 3.25rem); margin-top: 1rem;">{{ jHeading }}</h1>{% endif %}
+  {% if jLede %}<p class="lede" data-reveal="2" style="margin-top: {{ '1.5rem' if (jEyebrow or jHeading) else '0' }};">{{ jLede | lines | safe }}</p>{% endif %}
 
   <ul class="entries">
     {% for post in collections.posts | reverse %}

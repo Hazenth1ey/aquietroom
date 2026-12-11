@@ -10,9 +10,12 @@ description: "A living QR code that keeps the hour — scan it and it finds me."
 <main class="qrtree-hero"{% if not (qrtree and qrtree.settings) %} hidden{% endif %}>
   <div class="qrtree-stage" data-qrtree></div>
   <div class="qrtree-overlay" data-reveal="0">
-    <p class="eyebrow">{{ qrtree.eyebrow or "contact" }}</p>
-    <h1>{{ qrtree.heading or "a code to keep" }}</h1>
-    <p class="qrtree-lede">{{ qrtree.lede or "A small landscape that folds into a QR code — tap it, scan it, and it finds me." }}</p>
+    {% set qEyebrow = qrtree.eyebrow | words("contact") %}
+    {% set qHeading = qrtree.heading | words("a code to keep") %}
+    {% set qLede = qrtree.lede | words("A small landscape that folds into a QR code — tap it, scan it, and it finds me.") %}
+    {% if qEyebrow %}<p class="eyebrow">{{ qEyebrow }}</p>{% endif %}
+    {% if qHeading %}<h1>{{ qHeading }}</h1>{% endif %}
+    {% if qLede %}<p class="qrtree-lede">{{ qLede | lines | safe }}</p>{% endif %}
   </div>
   <button type="button" class="qrtree-download" data-qrtree-download>↓ keep the flat code</button>
   <script data-qrtree-config type="application/json">{{ qrtree | dump | safe }}</script>
