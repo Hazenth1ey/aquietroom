@@ -1,6 +1,7 @@
 ---
-title: 'a quiet room: our sacred space for solemn and contemplation.'
+title: a quiet room
 date: '2026-08-05'
+description: Our sacred space for solemn and contemplation.
 ---
 
 Most of the internet is loud. I wanted somewhere that wasn't, somewhere away from noise and allow this quiet room amplifies the mind.
