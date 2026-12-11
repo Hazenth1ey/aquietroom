@@ -1,7 +1,9 @@
 ---
-title: On keeping a quiet room
+title: 'a quiet room: our sacred space for solemn and contemplation.'
 date: '2026-08-05'
-description: Why I built a small, still corner of the internet and what I hope to do with it.
+description: Our sacred space for solemn and contemplation.
 ---
 
 Most of the internet is loud. I wanted somewhere that wasn't, somewhere away from noise and allow this quiet room amplifies the mind.
+
+This room takes shape as our sacred space for solemn and contemplation. A room where we journal our life events and look inward.
